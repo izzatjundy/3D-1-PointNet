@@ -1,0 +1,9 @@
+# TODO: pin the exact versions you used on Colab/Kaggle
+# (run `pip freeze | grep -iE "torch|numpy|h5py|matplotlib|pyyaml|pandas|tqdm"` there and paste)
+torch
+numpy
+h5py
+matplotlib
+pyyaml
+pandas
+tqdm

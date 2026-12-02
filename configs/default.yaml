@@ -1,0 +1,29 @@
+# Hyperparameters. For EACH value, write where it came from:
+#   [paper §x]  [official code: file/line]  [my choice: reason]
+# Fill these in during Phase 0 — do not guess.
+
+data:
+  root: data/modelnet40_ply_hdf5_2048
+  num_points: 1024          # [paper Table 1]
+  num_classes: 40
+
+model:
+  use_input_tnet: true
+  use_feature_tnet: true
+  dropout: TODO             # [paper supp?] note: keep-prob vs drop-prob!
+
+train:
+  epochs: TODO
+  batch_size: TODO
+  optimizer: adam
+  lr: TODO
+  lr_schedule: TODO         # paper vs official code may differ -> document it
+  weight_decay: TODO
+  reg_weight: TODO          # weight of orthogonality loss
+  augment:
+    rotate_up_axis: TODO    # which axis is "up" in the h5 data? check by plotting!
+    jitter_sigma: TODO
+    jitter_clip: TODO
+
+seed: 0
+out_dir: results/

@@ -1,0 +1,22 @@
+# Data & checkpoints (spec: do not commit)
+data/
+*.h5
+*.pt
+*.pth
+*.onnx
+*.zip
+checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
