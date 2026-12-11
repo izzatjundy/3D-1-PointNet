@@ -1,0 +1,15 @@
+group,test,n_runs,oa_mean,oa_std,macc_mean,macc_std
+full,clean,3,0.8706,0.006,0.8429,0.0108
+full,permute,3,0.8706,0.006,0.8429,0.0108
+full,rotate_up,3,0.8702,0.0035,0.8426,0.0046
+full,rotate_so3,3,0.0938,0.0064,0.088,0.0066
+full,points_512,3,0.8413,0.0062,0.8175,0.0092
+full,points_256,3,0.752,0.0056,0.7337,0.0096
+full,points_128,3,0.5774,0.0053,0.5812,0.0097
+notnet,clean,1,0.8626,0.0,0.836,0.0
+notnet,permute,1,0.8626,0.0,0.836,0.0
+notnet,rotate_up,1,0.8597,0.0,0.833,0.0
+notnet,rotate_so3,1,0.1017,0.0,0.0957,0.0
+notnet,points_512,1,0.836,0.0,0.8213,0.0
+notnet,points_256,1,0.7572,0.0,0.7464,0.0
+notnet,points_128,1,0.5889,0.0,0.5879,0.0

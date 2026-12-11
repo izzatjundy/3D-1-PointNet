@@ -30,10 +30,10 @@ Paper column: fill in yourself from the paper / supplementary.
 | Test-time voting | | `num_votes=1` → single pass (`evaluate.py:169`) | single pass | ✅ |
 
 ### Differences found (→ report §2 Gap Analysis)
-- **D1 Dropout:** official code uses dropout after BOTH fc layers (512 and 256); my model only after the
-  256 layer. Claude implemented it from its memory of the paper text, without checking the code
-  (AI-audit item). Check what the paper actually says → if paper ≠ code, that is a paper/code mismatch too.
-  Effect: less regularization in mine → may contribute to the train 97% vs test 87% gap.
+- **D1 Dropout:** the PAPER (Appendix C) says dropout keep 0.7 "on the last fully connected layer, whose
+  output dimension 256"; the official CODE applies it after BOTH fc layers (512 and 256). My model follows
+  the paper → paper/code mismatch, not an implementation error.
+  Effect: less regularization than the code → may contribute to the train 98% vs test 87% gap.
 - **D2 Regularizer scale:** official loss = `0.001 * tf.nn.l2_loss(AAᵀ − I)`; `l2_loss` = sum of squares / 2
   over the **whole batch** (`pointnet_cls.py:85-90`). Mine = 0.001 × **mean** over the batch.
   With batch 32: official = 0.001 × 32/2 × mean = **16× stronger** than mine.
@@ -65,7 +65,7 @@ Paper column: fill in yourself from the paper / supplementary.
 ## Augmentation
 - Official (`provider.py:33-48,74-85`): random rotation around the up axis, angle uniform in [0, 2π);
   jitter Gaussian σ = 0.01, clipped to ±0.05. Mine: same values.
-- Paper text: fill in (I think it says σ = 0.02 → check; if so, paper ≠ code).
+- Paper (Sec. 5.1): jitter Gaussian σ = **0.02**, no clipping mentioned → paper ≠ code (0.01, clip 0.05). I follow the code.
 
 ## Concepts in my own words
 1. Unordered sets: Point cloud doesnt have an ordering points. We dont know the actual order of points in 3D space with this representation.
@@ -73,3 +73,15 @@ Paper column: fill in yourself from the paper / supplementary.
 3. Shared MLP:
 4. T-Net + orthogonality reg:
 5. Critical points:
+
+## Facts read from the paper (arXiv 1612.00593, read 2026-12-11)
+- Table 1: PointNet 89.2 overall / 86.2 avg class, input = points (XYZ), 1 view.
+- Table 5 (NOT Table 2) transforms: none 87.1 | input 3x3 87.9 | feature 64x64 86.9 | feature+reg 87.4 | both 89.2.
+- Table 6: PointNet 3.5M params, 440M FLOPs/sample; vanilla (no transforms) 0.8M, 148M.
+- Appendix C: Adam lr 0.001, momentum 0.9, batch 32, lr halved every 20 epochs, BN decay 0.5 -> 0.99,
+  dropout keep 0.7 on last FC only, reg weight 0.001. "Training on ModelNet takes 3-6 hours to converge with
+  TensorFlow and a GTX1080 GPU." Number of epochs: not stated.
+- Sec 5.1: 1024 points sampled uniformly on mesh faces by face area, normalized into unit sphere;
+  augmentation = rotation along up-axis + Gaussian jitter σ 0.02.
+- Sec 5.2 / Fig 6: 50% points missing -> drop 2.4% (furthest sampling) / 3.8% (random sampling).
+- Paper vs code mismatches: LR decay (÷2 vs ×0.7), jitter (0.02 vs 0.01+clip), dropout (last FC vs both).

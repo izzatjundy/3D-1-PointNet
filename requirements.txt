@@ -1,9 +1,10 @@
-# TODO: pin the exact versions you used on Colab/Kaggle
-# (run `pip freeze | grep -iE "torch|numpy|h5py|matplotlib|pyyaml|pandas|tqdm"` there and paste)
-torch
-numpy
-h5py
-matplotlib
+# Training environment: Kaggle Notebooks, GPU T4 x2 (one T4 used), Python 3.13.16
+# torch/numpy versions recorded automatically in results/<run>/env.json
+torch==2.11.0        # Kaggle build: 2.11.0+cu130 (CUDA 13.0)
+numpy==2.1.3
+
+# Preinstalled on the Kaggle image; exact versions were not recorded during the runs.
+# To pin them, run in a Kaggle notebook:  !pip freeze | grep -iE "^(pyyaml|matplotlib|pandas)=="
 pyyaml
+matplotlib
 pandas
-tqdm

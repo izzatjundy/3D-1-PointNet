@@ -10,7 +10,7 @@ transform; the latter is regularized towards an orthogonal matrix with
 $L_{\text{reg}} = \lVert I - AA^{\top} \rVert_F^2$.
 
 This project targets the ModelNet40 shape-classification result in Table~1 of the paper and the transform ablation in
-Table~2 (Table~\ref{tab:claim}).
+Table~5 (Table~\ref{tab:claim}).
 
 \begin{table}[H]
 \caption{Paper claims targeted in this project}
@@ -23,22 +23,27 @@ Table~2 (Table~\ref{tab:claim}).
 \hline
 Table 1: PointNet, ModelNet40, 1024 points (XYZ only) & 89.2\% & 86.2\% \\
 \hline
-Table 2: no transform & 87.1\% & -- \\
+Table 5: no transform & 87.1\% & -- \\
 \hline
-Table 2: input + feature transform (+ reg.) & 89.2\% & -- \\
+Table 5: input transform only ($3\times3$) & 87.9\% & -- \\
+\hline
+Table 5: input + feature transform (+ reg.) & 89.2\% & -- \\
 \hline
 \end{tabularx}
 \end{table}
 
 \section{Paper Setup}
 \textbf{Dataset.} ModelNet40: 12\,311 CAD models from 40 categories, split into 9\,843 training and
-2\,468 test shapes. The authors sample points uniformly on the mesh surfaces, normalize each shape into the unit sphere,
-and release the result as \texttt{modelnet40\_ply\_hdf5\_2048} (2\,048 points per shape, of which the first 1\,024 are used).
+2\,468 test shapes. The paper samples 1\,024 points uniformly on the mesh faces according to face area and
+normalizes them into a unit sphere (Sec.~5.1); the released \texttt{modelnet40\_ply\_hdf5\_2048} files contain 2\,048 points
+per shape, of which the official code uses the first 1\,024.
 
-\textbf{Training.} The official TensorFlow implementation (Qi 2017) trains for 250 epochs with Adam, batch size 32, an
-initial learning rate of 0.001 multiplied by 0.7 every 200\,000 samples ($\approx$20 epochs) with a floor of $10^{-5}$,
-dropout (keep ratio 0.7), orthogonality-regularization weight 0.001, and a BatchNorm momentum schedule.
-Augmentation: random rotation around the up axis and Gaussian jitter ($\sigma = 0.01$, clipped to $\pm 0.05$).
-The full list, with file and line references, is in Table~\ref{tab:gap}.
+\textbf{Training.} Appendix~C of the paper: Adam with learning rate 0.001, batch size 32, learning rate halved every
+20 epochs, BatchNorm decay increased from 0.5 to 0.99, dropout (keep ratio 0.7) on the last fully connected layer, and
+an orthogonality weight of 0.001. Augmentation (Sec.~5.1): random rotation around the up axis and Gaussian jitter with
+$\sigma=0.02$. The number of epochs is not stated; the official code uses 250. Where paper and code disagree is
+listed in Table~\ref{tab:gap}.
 
-\textbf{Hardware.} \TODO{what the paper reports about GPU / training time, if anything}
+\textbf{Hardware.} Training on ModelNet40 ``takes 3--6 hours to converge with TensorFlow and a GTX1080 GPU''
+(Appendix~C). The model has 3.5\,M parameters and 440\,M FLOPs per sample; the variant without transforms has 0.8\,M
+parameters (Table~6).

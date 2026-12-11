@@ -42,6 +42,7 @@ def parse_args():
     p.add_argument("--runs", nargs="+", required=True, help="run names, e.g. full_s0 notnet_s0")
     p.add_argument("--config", default="configs/default.yaml")
     p.add_argument("--root", default=None, help="overrides data.root")
+    p.add_argument("--cache-dir", default=None, help="overrides data.cache_dir (folder with modelnet40_test.npz)")
     p.add_argument("--results-dir", default="results", help="where <run>/config.json and log.csv are")
     p.add_argument("--ckpt-dir", default="checkpoints", help="where <run>_last.pt is")
     p.add_argument("--which", default="last", choices=["last", "best"])
@@ -169,7 +170,7 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     os.makedirs(args.out, exist_ok=True)
 
-    test_set = ModelNet40(root, "test", cache_dir=cfg["data"]["cache_dir"])
+    test_set = ModelNet40(root, "test", cache_dir=args.cache_dir or cfg["data"]["cache_dir"])
     points = test_set.points[:, : cfg["data"]["num_points"]]
     labels = test_set.labels
     num_classes = cfg["data"]["num_classes"]

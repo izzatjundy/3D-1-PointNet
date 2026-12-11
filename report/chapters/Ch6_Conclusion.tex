@@ -1,7 +1,11 @@
 % !TEX root = ../main.tex
 \chapter{Conclusion}
-\TODO{3--5 sentences after the results:
-(1) replicated or not: X\% vs.\ 89.2\%;
-(2) main cause of the gap, with the evidence;
-(3) what the ablation shows about the symmetric function and the T-Net;
-(4) one limitation, e.g.\ unofficial data.}
+PointNet was replicated on free-tier hardware to within 2.1 points of the paper: 87.06 $\pm$ 0.60\% overall accuracy
+on ModelNet40 versus the reported 89.2\%, with about 1.5\,GPU-hours per run and under 1.3\,GB of GPU memory.
+The gap is larger than the seed variance and is most plausibly caused by weaker regularization (dropout placement and
+the scale of the orthogonality loss) and by the unofficial data; one additional run with the official settings could
+test this.
+The ablation confirms the paper's core claim that the symmetric max-pool makes PointNet exactly invariant to point
+order and reasonably robust to missing points, but shows that the T-Net provides no robustness to rotations that are
+absent from the training augmentation, and that its accuracy benefit (+0.8 points) is not distinguishable from seed
+variance with the runs available.

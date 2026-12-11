@@ -9,11 +9,12 @@ The trained checkpoints (final epoch) were evaluated on modified copies of the t
 never seen during training;
 (4) \textbf{point dropout}: only 512, 256 or 128 random points are kept.
 Random tests are repeated three times. Every model sees exactly the same rotations and subsets (identical random seeds),
-so differences come from the models only. Results are compared for the full model and the model without T-Nets.
+so differences come from the models only. The evaluation ran on a laptop CPU (PyTorch 2.2.2); the clean accuracies
+are identical to those measured on the T4 during training.
 
 \section{Results}
 \begin{table}[H]
-\caption{Robustness tests: overall accuracy (mean $\pm$ std)}
+\caption{Robustness tests: overall accuracy (full model: mean $\pm$ std over 3 seeds)}
 \label{tab:ablation}
 \centering
 \small
@@ -21,24 +22,24 @@ so differences come from the models only. Results are compared for the full mode
 \hline
 \textbf{Test} & \textbf{Full (3 seeds)} & \textbf{No T-Nets (1 seed)} \\
 \hline
-Clean & \TODO{} & \TODO{} \\
+Clean & 87.06 $\pm$ 0.60\% & 86.26\% \\
 \hline
-Permuted points & \TODO{} & \TODO{} \\
+Permuted points & 87.06 $\pm$ 0.60\% & 86.26\% \\
 \hline
-Up-axis rotation & \TODO{} & \TODO{} \\
+Up-axis rotation & 87.02 $\pm$ 0.35\% & 85.97\% \\
 \hline
-SO(3) rotation & \TODO{} & \TODO{} \\
+SO(3) rotation & 9.38 $\pm$ 0.64\% & 10.17\% \\
 \hline
-512 points & \TODO{} & \TODO{} \\
+512 points & 84.13 $\pm$ 0.62\% & 83.60\% \\
 \hline
-256 points & \TODO{} & \TODO{} \\
+256 points & 75.20 $\pm$ 0.56\% & 75.72\% \\
 \hline
-128 points & \TODO{} & \TODO{} \\
+128 points & 57.74 $\pm$ 0.53\% & 58.89\% \\
 \hline
 \end{tabularx}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \FigOrTodo{figures/robustness_bars.png}{0.49\textwidth}
 \FigOrTodo{figures/point_dropout.png}{0.49\textwidth}
@@ -47,9 +48,25 @@ SO(3) rotation & \TODO{} & \TODO{} \\
 \end{figure}
 
 \section{Discussion}
-\TODO{Write after the results. Points to address:
-(a) permutation: is accuracy exactly unchanged? Why (symmetric max-pool);
-(b) up-axis vs SO(3): how large is the drop, and does the T-Net help? Explain that the T-Net only learns to undo poses
-present in the training data (only rotations around $z$);
-(c) point dropout: how gradual is the decrease? Relate to critical points (only points that win the max-pool affect the output);
-(d) compare the T-Net effect with paper Table 2.}
+\textbf{Permutation.} Shuffling the points leaves the accuracy unchanged to four decimals for every model. This
+confirms the central design claim: per-point features from a shared MLP, combined by a symmetric max-pool, make the
+output independent of the point order.
+
+\textbf{Rotation.} A random rotation around the up axis has no measurable effect (87.02\% vs.\ 87.06\%), because the
+training augmentation already covered it. A uniformly random 3D rotation, however, drops the accuracy to 9.4\%, and the
+model with T-Nets is not better than the one without (10.2\%). The T-Net is trained only through the classification
+loss on data rotated around $z$; it never sees tilted or upside-down shapes, so it cannot learn to undo them.
+PointNet's alignment network therefore does not give rotation invariance beyond the augmentation used in training.
+
+\textbf{Point dropout.} Keeping half of the points (512) costs only 2.9 points of accuracy, in line with the 3.8\% drop the
+paper reports for 50\% missing points under random sampling (Sec.~5.2, Fig.~6); the loss then grows quickly
+(11.9 points at 256, 29.3 points at 128). Because the global feature is a maximum, removing a point
+changes the output only if it was a \emph{critical point} (the winner of some feature dimension); with 512 points most
+critical regions still have a neighbouring point with a similar feature. At 128 points whole thin parts (legs, wings)
+lose all their points, and the corresponding features disappear. The model without T-Nets degrades slightly less,
+but the differences ($\le$1.2 points) are within about two seed standard deviations.
+
+\textbf{T-Net contribution.} The T-Nets add 0.8 points on clean data (87.06\% vs.\ 86.26\%), less than in the paper's
+Table~5 (87.1\% $\to$ 89.2\%, +2.1). With one seed for the model without T-Nets and a seed spread of 0.60 among the
+full models (one of which, at 86.22\%, is below the no-T-Net run), this difference is not conclusive. The T-Nets also
+cost $2.7\times$ more training time per epoch and 2.66\,M of the 3.48\,M parameters (paper Table~6: 3.5\,M vs.\ 0.8\,M).
