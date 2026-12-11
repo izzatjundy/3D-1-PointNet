@@ -294,8 +294,10 @@ Forgetting `model.eval()` during testing is a classic bug (results become noisy 
 optimistic (the test set is used for a choice). Report `last_oa` as the main number and mention both.
 
 ### Sanity checks
-- `--overfit-n 64`: train and test on the same 64 shapes, no augmentation. Train acc must reach ~100%;
-  if not, the model or loss is broken.
+- `--overfit-n 64`: train and test on the same 64 **randomly chosen** shapes, no augmentation.
+  Train acc must reach ~100%; if not, the model or loss is broken.
+  (Bug found in run 1: it originally took the *first* 64 shapes, which are all airplanes because the
+  data is stored class by class → the test was trivially 100%. Fixed by random selection.)
 - `--epochs 2`: measures seconds per epoch → multiply to estimate a full run.
 
 ### Smoke test (verified on laptop CPU with a fake 2-class dataset)

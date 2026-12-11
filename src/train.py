@@ -105,7 +105,10 @@ def main():
     if args.overfit_n:
         # sanity check: no augmentation, test on the SAME shapes -> train acc should reach ~100%
         base = ModelNet40(d["root"], "train", d["num_points"], cache_dir=d["cache_dir"])
-        train_set = test_set = Subset(base, range(args.overfit_n))
+        # RANDOM shapes: the data is stored class by class, so the first N would all be airplanes
+        idx = np.random.default_rng(cfg["seed"]).choice(len(base), size=args.overfit_n, replace=False)
+        train_set = test_set = Subset(base, idx.tolist())
+        print("overfit subset covers", len(np.unique(base.labels[idx])), "classes")
     else:
         train_set = ModelNet40(d["root"], "train", d["num_points"], augment, d["cache_dir"])
         test_set = ModelNet40(d["root"], "test", d["num_points"], cache_dir=d["cache_dir"])
