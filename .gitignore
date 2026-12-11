@@ -23,3 +23,12 @@ desktop.ini
 
 # Personal scratch notes (not submitted)
 coret-coret/
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.synctex.gz
+report/*.fdb_latexmk
+report/*.fls

@@ -1,0 +1,55 @@
+% !TEX root = ../main.tex
+\chapter{Diagnostic and Ablation Study}
+
+\section{Protocol}
+The trained checkpoints (final epoch) were evaluated on modified copies of the test set, without retraining:
+(1) \textbf{permutation}: the order of the points is shuffled;
+(2) \textbf{up-axis rotation}: random rotation around $z$, as seen during training;
+(3) \textbf{SO(3) rotation}: uniformly random 3D rotation (QR decomposition of a Gaussian matrix with sign correction),
+never seen during training;
+(4) \textbf{point dropout}: only 512, 256 or 128 random points are kept.
+Random tests are repeated three times. Every model sees exactly the same rotations and subsets (identical random seeds),
+so differences come from the models only. Results are compared for the full model and the model without T-Nets.
+
+\section{Results}
+\begin{table}[H]
+\caption{Robustness tests: overall accuracy (mean $\pm$ std)}
+\label{tab:ablation}
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|}
+\hline
+\textbf{Test} & \textbf{Full (3 seeds)} & \textbf{No T-Nets (1 seed)} \\
+\hline
+Clean & \TODO{} & \TODO{} \\
+\hline
+Permuted points & \TODO{} & \TODO{} \\
+\hline
+Up-axis rotation & \TODO{} & \TODO{} \\
+\hline
+SO(3) rotation & \TODO{} & \TODO{} \\
+\hline
+512 points & \TODO{} & \TODO{} \\
+\hline
+256 points & \TODO{} & \TODO{} \\
+\hline
+128 points & \TODO{} & \TODO{} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\FigOrTodo{figures/robustness_bars.png}{0.49\textwidth}
+\FigOrTodo{figures/point_dropout.png}{0.49\textwidth}
+\caption{Left: robustness tests per model. Right: accuracy vs.\ number of points kept}
+\label{fig:ablation}
+\end{figure}
+
+\section{Discussion}
+\TODO{Write after the results. Points to address:
+(a) permutation: is accuracy exactly unchanged? Why (symmetric max-pool);
+(b) up-axis vs SO(3): how large is the drop, and does the T-Net help? Explain that the T-Net only learns to undo poses
+present in the training data (only rotations around $z$);
+(c) point dropout: how gradual is the decrease? Relate to critical points (only points that win the max-pool affect the output);
+(d) compare the T-Net effect with paper Table 2.}

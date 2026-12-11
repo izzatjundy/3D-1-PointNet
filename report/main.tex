@@ -1,0 +1,132 @@
+\documentclass[12pt,a4paper]{report}
+
+% =====================
+% Layout switch
+%   \compacttrue  = fits the 4-6 page limit (2.5 cm margins, single spacing)
+%   \compactfalse = exact KP-report layout (4/3/3/3 cm margins, 1.5 spacing)
+% =====================
+\newif\ifcompact
+\compacttrue
+
+% =====================
+% Base packages (same setup as the KP report)
+% =====================
+\ifcompact
+  \usepackage[a4paper,margin=2.5cm]{geometry}
+\else
+  \usepackage[a4paper,left=4cm,right=3cm,top=3cm,bottom=3cm]{geometry}
+\fi
+\usepackage[english]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{framed}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{multirow}
+\usepackage{amsmath}
+
+\hypersetup{hidelinks}
+
+% Marker for parts still to be completed (delete when final)
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+% Figure that shows a red placeholder box until the image file exists
+\newcommand{\FigOrTodo}[2]{%
+  \IfFileExists{#1}{\includegraphics[width=#2]{#1}}%
+  {\fbox{\parbox[c][3cm][c]{#2}{\centering\TODO{add \texttt{\detokenize{#1}}}}}}%
+}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  aboveskip=6pt,
+  belowskip=6pt
+}
+\ifcompact
+  \singlespacing
+  \setlength{\parskip}{6pt}
+\else
+  \onehalfspacing
+  \setlength{\parskip}{12pt}
+\fi
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+
+% =====================
+% Report metadata
+% =====================
+\newcommand{\JudulLaporan}{REPRODUCIBILITY AND FAILURE-ANALYSIS REPORT:\\ POINTNET ON MODELNET40}
+\newcommand{\Track}{Track 3D-1: Point Clouds (PointNet)}
+\newcommand{\NamaMahasiswa}{Muhammad Izzat Jundy}
+\newcommand{\NIM}{13523092}
+\newcommand{\Tahun}{2026}
+\newcommand{\RepoURL}{\url{https://github.com/izzatjundy/3D-1-PointNet}}
+
+% =====================
+% Heading format (as in the KP report)
+% =====================
+\renewcommand{\chaptername}{Chapter}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\thechapter.\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+
+\titleformat{\chapter}[hang]
+{\centering\normalfont\bfseries\Large}
+{Chapter \thechapter}
+{1em}
+{}
+\titlespacing*{\chapter}{0pt}{6pt}{12pt}
+\titleformat{\section}{\normalfont\bfseries\normalsize}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{1em}{}
+\ifcompact
+  \titlespacing*{\section}{0pt}{8pt}{0pt}
+  \titlespacing*{\subsection}{0pt}{6pt}{0pt}
+\fi
+
+% Chapters do NOT start on a new page (4-6 page limit of the assignment)
+\makeatletter
+\patchcmd{\chapter}{\if@openright\cleardoublepage\else\clearpage\fi}{\par\vspace{12pt}}{}{}
+\makeatother
+
+% =====================
+% Figure/table numbering follows the Roman chapter
+% =====================
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+\captionsetup[figure]{name=Figure,labelsep=space,justification=centering,singlelinecheck=true,position=bottom}
+\captionsetup[table]{name=Table,labelsep=space,justification=raggedright,singlelinecheck=false,position=top}
+
+\newcommand{\PlaceholderLogo}{%
+\IfFileExists{figures/logo-itb.png}{\includegraphics[width=3.0cm]{figures/logo-itb.png}}{\fbox{\parbox[c][3cm][c]{3cm}{\centering Logo\\ITB}}}%
+}
+
+\begin{document}
+
+\pagenumbering{gobble}
+\input{chapters/Cover}
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\input{chapters/Ch1_Paper_Claim}
+\input{chapters/Ch2_Environment_Gap}
+\input{chapters/Ch3_Results}
+\input{chapters/Ch4_Ablation}
+\input{chapters/Ch5_AI_Audit}
+\input{chapters/Ch6_Conclusion}
+\input{chapters/References}
+
+\end{document}

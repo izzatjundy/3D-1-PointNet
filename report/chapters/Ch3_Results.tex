@@ -1,0 +1,61 @@
+% !TEX root = ../main.tex
+\chapter{Replication Results}
+
+\section{Sanity Checks}
+Before the long runs, two checks were made. A \emph{timing} run (2 epochs) measured 18.7\,s per training epoch and a
+peak GPU memory of 1\,271\,MB. An \emph{overfit} run trained and tested on the same 64 randomly chosen shapes without
+augmentation: training accuracy reached 100\%, confirming that the model and loss can fit data
+(the first version of this check was invalid, see Chapter~V).
+
+\section{Main Result}
+Three seeds of the full model and one seed without T-Nets were trained for 250 epochs each
+(Table~\ref{tab:main}, Figure~\ref{fig:curves}).
+
+\begin{table}[H]
+\caption{ModelNet40 classification, 1\,024 points (mean $\pm$ std over seeds)}
+\label{tab:main}
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|c|}
+\hline
+\textbf{Model} & \textbf{Overall acc.} & \textbf{Mean class acc.} & \textbf{Seeds} \\
+\hline
+Paper (Table 1) & 89.2\% & 86.2\% & -- \\
+\hline
+This work, final epoch & \TODO{} & \TODO{} & 3 \\
+\hline
+This work, best epoch (optimistic) & \TODO{} & \TODO{} & 3 \\
+\hline
+This work, no T-Nets, final epoch & \TODO{} & \TODO{} & 1 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\FigOrTodo{figures/training_curves.png}{0.9\textwidth}
+\caption{Test overall accuracy per epoch for all runs; dashed line: paper (89.2\%)}
+\label{fig:curves}
+\end{figure}
+
+\section{Compute Cost}
+Training took about 20\,s per epoch on the T4 (about 21.7\,s including the per-epoch test evaluation), i.e.\
+$\approx$1.5\,h per 250-epoch run and $\approx$6\,h for all four runs. Peak GPU memory was 1\,271\,MB, about 9\% of the
+14.6\,GB available. Replication is therefore \emph{not} limited by VRAM or time on free-tier hardware.
+
+\section{Root-Cause Analysis of the Gap}
+\TODO{State the gap: paper 89.2\% vs.\ mine X $\pm$ Y; is it larger than the seed-to-seed spread?}
+
+Observations from the first full run (\texttt{full\_s0}): test accuracy plateaued from about epoch 100, training accuracy
+reached $\approx$97\% while test accuracy stayed at $\approx$87\% (overfitting), and the test accuracy dropped sharply for
+single epochs (43.8\% at epoch 6, 52.8\% at epoch 31) before recovering the next epoch.
+
+Candidate causes, in order of expected impact:
+\begin{enumerate}[label=\arabic*)]
+\item \textbf{Regularization differences (D1, D2).} Missing dropout after fc1 and a $16\times$ weaker orthogonality
+loss both reduce regularization, which is consistent with the train/test gap. \TODO{evidence: extra run with D1+D2 fixed, if done}
+\item \textbf{BatchNorm momentum (D3).} Fixed momentum instead of the official schedule changes the running statistics
+used at test time; a plausible cause of the single-epoch accuracy dips. \TODO{evidence}
+\item \textbf{Data.} Different point sampling and 3 extra training shapes; cannot be isolated without the official data.
+\item \textbf{Seed variance.} \TODO{std over the 3 seeds}
+\end{enumerate}

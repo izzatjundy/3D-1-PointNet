@@ -1,0 +1,32 @@
+{
+  "data": {
+    "root": "/kaggle/input/datasets/bastiennes/modelnet40/ModelNet40_PLY",
+    "cache_dir": "/kaggle/working/cache",
+    "num_points": 1024,
+    "num_classes": 40
+  },
+  "model": {
+    "use_input_tnet": true,
+    "use_feature_tnet": true,
+    "dropout": 0.3
+  },
+  "train": {
+    "epochs": 250,
+    "batch_size": 32,
+    "lr": 0.001,
+    "weight_decay": 0.0,
+    "lr_step_epochs": 20,
+    "lr_gamma": 0.7,
+    "lr_min": 1e-05,
+    "reg_weight": 0.001
+  },
+  "augment": {
+    "up_axis": "z",
+    "jitter_sigma": 0.01,
+    "jitter_clip": 0.05
+  },
+  "seed": 1,
+  "out_dir": "results",
+  "ckpt_dir": "checkpoints",
+  "overfit_n": 0
+}

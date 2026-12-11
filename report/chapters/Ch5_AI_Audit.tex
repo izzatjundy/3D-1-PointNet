@@ -1,0 +1,31 @@
+% !TEX root = ../main.tex
+\chapter{AI Coding Tool Audit}
+
+\section{Tools and Accelerated Tasks}
+Claude Code (Anthropic) was used to scaffold the project, write initial versions of the scripts, and draft this report.
+Every generated component was checked with a self-test before use (tensor shapes, an exact permutation-invariance test,
+parameter count of 3.48\,M vs.\ the official $\approx$3.5\,M, orthogonality and determinant of rotation matrices, and
+metrics computed by hand). The tasks it accelerated most were:
+\begin{enumerate}[label=\arabic*)]
+\item a loader for the Kaggle \texttt{.ply} files, after the official HDF5 data turned out to be unavailable;
+\item the evaluation script (robustness tests, CSV summaries, plots);
+\item cross-checking every hyperparameter against the official TensorFlow code (Table~\ref{tab:gap}).
+\end{enumerate}
+
+\section{Bugs and Hallucinations Found}
+\textbf{1) Silent failure in the overfit check.} The generated check trained on ``the first 64 training shapes''.
+Because the loader stores shapes class by class, all 64 were airplanes, so the task was trivial.
+\emph{Detection:} the log showed 100\% test accuracy at epoch 2 while training accuracy was only 21.9\%, which is
+impossible for a real 40-class problem. \emph{Fix:} a seeded random subset of 64 shapes. After the fix, test accuracy
+started at 1.6\% (1/64) and training accuracy still reached 100\%, so the check became meaningful.
+
+\textbf{2) Model details from memory.} The tool placed dropout only after the last hidden layer, based on its
+recollection of the paper. \emph{Detection:} reading the official \texttt{pointnet\_cls.py} (lines 64 and 68) showed
+dropout after both hidden layers (difference D1). It had also claimed that PointNet's 89.2\% might rely on surface
+normals, whereas the paper reports XYZ-only input. \emph{Lesson:} implementation details must be checked against the
+paper and the official code.
+
+\textbf{3) File-format bug.} The first \texttt{.ply} reader searched for \texttt{end\_header\textbackslash n}; the files use
+Windows line endings (\texttt{\textbackslash r\textbackslash n}), so it failed with \texttt{ValueError}.
+\emph{Fix:} locate the first newline after \texttt{end\_header}, then validate the reader against independently computed
+values (1\,024 points, centred, maximum radius 1.0).

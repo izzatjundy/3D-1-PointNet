@@ -1,0 +1,10 @@
+{
+  "run": "full_s1",
+  "seed": 1,
+  "epochs": 250,
+  "last_oa": 0.8622366288492707,
+  "last_macc": 0.8276686046511628,
+  "best_oa": 0.8703403565640194,
+  "best_epoch": 66,
+  "note": "best_oa is chosen on the test set -> optimistic; report last_oa as main number"
+}

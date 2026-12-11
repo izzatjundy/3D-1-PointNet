@@ -2,10 +2,10 @@
 #   [paper]    = PointNet paper (Qi et al., CVPR 2017)
 #   [official] = official TF code, github.com/charlesq34/pointnet (train.py / provider.py)
 #   [mine]     = my choice, with reason
-# Values marked VERIFY: check them yourself in the paper/code and fix if different.
+# Checked against the official code on 2026-12-11; differences are listed in notes.md (D1-D3).
 
 data:
-  root: /kaggle/input/datasets/bastiennes/modelnet40/ModelNet40_PLY  # VERIFY: your Cell 2 path
+  root: /kaggle/input/datasets/bastiennes/modelnet40/ModelNet40_PLY  # your Kaggle path
   cache_dir: /kaggle/working/cache   # [mine] .npz cache, avoids re-reading ~12k .ply files
   num_points: 1024                   # [paper] Table 1
   num_classes: 40
@@ -13,21 +13,21 @@ data:
 model:
   use_input_tnet: true
   use_feature_tnet: true
-  dropout: 0.3                       # [paper] keep ratio 0.7 -> drop prob 0.3
+  dropout: 0.3                       # keep 0.7 -> p 0.3. NOTE official applies it after fc1 AND fc2; mine only fc2 (notes.md D1)
 
 train:
-  epochs: 250                        # [official] MAX_EPOCH=250 (override with --epochs)
-  batch_size: 32                     # [official] VERIFY
-  lr: 0.001                          # [official] BASE_LEARNING_RATE VERIFY
-  weight_decay: 0.0                  # [official] no weight decay VERIFY
-  lr_step_epochs: 20                 # [official] DECAY_STEP=200000 samples ~= 20 epochs VERIFY
-  lr_gamma: 0.7                      # [official] DECAY_RATE=0.7 VERIFY (paper text may differ)
-  lr_min: 0.00001                    # [official] lr clipped at 1e-5 VERIFY
-  reg_weight: 0.001                  # [official] weight of orthogonality loss VERIFY
+  epochs: 250                        # [official] max_epoch=250 verified (override with --epochs)
+  batch_size: 32                     # [official] verified
+  lr: 0.001                          # [official] verified
+  weight_decay: 0.0                  # [official] no weight decay, verified
+  lr_step_epochs: 20                 # [official] DECAY_STEP=200000 samples ~= 20 epochs, verified
+  lr_gamma: 0.7                      # [official] DECAY_RATE=0.7 verified (train.py:28)
+  lr_min: 0.00001                    # [official] lr clipped at 1e-5, verified
+  reg_weight: 0.001                  # [official] verified value; NOTE official uses sum/2 over batch (16x stronger), see notes.md D2
 
 augment:
-  up_axis: z                         # [mine] from data inspection; CONFIRM with Cell 6 plot
-  jitter_sigma: 0.01                 # [official] provider.py (paper text says 0.02) VERIFY
+  up_axis: z                         # [mine] from data inspection; confirmed with results/samples.png
+  jitter_sigma: 0.01                 # [official] provider.py, verified (paper text may say 0.02)
   jitter_clip: 0.05                  # [official] provider.py
 
 seed: 0

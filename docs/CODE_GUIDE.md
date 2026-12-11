@@ -3,8 +3,7 @@
 Read this alongside the code. Each section explains **what** a file does, **why** it is written that way,
 and **how to check** it works. Python/PyTorch basics are explained the first time they appear.
 
-Files covered so far: `dataset.py`, `model.py`, `transforms.py`, `utils.py`, `configs/default.yaml`, `train.py`.
-(`evaluate.py` will be added when it is written.)
+Files covered: `dataset.py`, `model.py`, `transforms.py`, `utils.py`, `configs/default.yaml`, `train.py`, `evaluate.py`.
 
 ---
 
@@ -303,3 +302,47 @@ optimistic (the test set is used for a choice). Report `last_oa` as the main num
 ### Smoke test (verified on laptop CPU with a fake 2-class dataset)
 All files above were produced; the second run loaded from the cache. Accuracy was 0 there on purpose:
 both fake classes were copies of the same chair.
+
+---
+
+## 8. `src/evaluate.py` — robustness tests (the mandatory ablation)
+
+No training here: it loads finished checkpoints and tests them on **changed** test data.
+
+### The tests
+| Test | What changes | What PointNet should do | Why |
+|---|---|---|---|
+| `clean` | nothing | baseline (~87%) | |
+| `permute` | order of the points | **exactly** the same as clean | max-pool is a symmetric function |
+| `rotate_up` | turntable spin | stay close to clean | training augmentation covered it |
+| `rotate_so3` | any 3D rotation (tilted, upside down) | big drop, with or without T-Net | never seen in training; the T-Net only learns what the data shows |
+| `points_512/256/128` | keep fewer points | slow, gradual drop | only the critical points matter for the max |
+
+Random tests are repeated `--repeats 3` times → mean ± std.
+
+### Fair comparison
+`rng = np.random.default_rng(args.seed + r)` is created fresh for **every run** with the same seed,
+so every model sees exactly the same rotations and the same point subsets.
+Differences between models then come from the models, not from luck.
+
+### Key pieces
+- `load_model`: reads `results/<run>/config.json` to rebuild the model **with the same settings it was
+  trained with** (T-Nets on/off), then `load_state_dict` loads the trained weights from `checkpoints/`.
+- `predict`: runs the model in batches of 64 inside `torch.no_grad()`.
+- `make_tests`: a dictionary `name -> (function, is_random)`.
+  `lambda p, rng, k=k: ...` — the `k=k` matters: without it, Python looks up `k` only when the lambda
+  runs, after the loop has finished, so **all three** dropout tests would silently use k = 128.
+- `group_of("full_s1")` → `"full"`: runs that differ only by seed are averaged together.
+- `matplotlib.use("Agg")`: draw straight to image files (no screen on Kaggle).
+
+### Outputs (`results/ablation/`)
+| File | Use in report |
+|---|---|
+| `ablation.csv` | every run × every test |
+| `ablation_summary.csv` | full vs notnet, mean ± std over seeds → main ablation table |
+| `robustness_bars.png` | clean / permute / rotate_up / rotate_so3 per group |
+| `point_dropout.png` | accuracy vs number of points |
+| `training_curves.png` | test accuracy per epoch for all runs + paper line (0.892) |
+
+### Smoke test (verified on laptop CPU with the fake checkpoints)
+All 5 files produced; accuracies 0 because the fake models learned nothing.

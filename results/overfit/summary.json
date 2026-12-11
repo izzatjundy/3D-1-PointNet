@@ -1,0 +1,10 @@
+{
+  "run": "overfit",
+  "seed": 0,
+  "epochs": 100,
+  "last_oa": 1.0,
+  "last_macc": 1.0,
+  "best_oa": 1.0,
+  "best_epoch": 28,
+  "note": "best_oa is chosen on the test set -> optimistic; report last_oa as main number"
+}

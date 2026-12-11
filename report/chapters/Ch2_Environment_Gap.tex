@@ -1,0 +1,71 @@
+% !TEX root = ../main.tex
+\chapter{Environment and Implementation Gap Analysis}
+
+\section{Environment}
+All experiments ran on Kaggle Notebooks with one NVIDIA Tesla T4 (14.6\,GB), Python 3.13.16, PyTorch 2.11.0 with
+CUDA 13.0, and NumPy 2.1.3 (recorded automatically in \texttt{results/<run>/env.json}).
+The model was re-implemented in PyTorch because the official code targets TensorFlow~1.
+Every run fixes its random seeds (Python, NumPy, PyTorch, data shuffling, augmentation); exact commands are in the
+repository \texttt{README.md}.
+
+\section{Data}
+The official HDF5 release could not be downloaded (the Stanford server was unavailable), so the Kaggle dataset
+\texttt{bastiennes/modelnet40} was used. Inspection showed that each \texttt{.ply} file is already a point cloud with
+exactly 1\,024 points (float64), centred at the origin and scaled to a maximum radius of 1.0, i.e.\ the same
+normalization as the official data. The split has 9\,843 training and 2\,468 test shapes (official HDF5: 9\,840 / 2\,468).
+The sampling procedure used to create these points is unknown, which is a possible source of a small accuracy difference.
+In this data the up axis is $z$ (Figure~\ref{fig:samples}), whereas the official code rotates around $y$; the
+augmentation was adapted accordingly.
+
+\begin{figure}[H]
+\centering
+\FigOrTodo{figures/samples.png}{\textwidth}
+\caption{Training samples from the Kaggle data (1\,024 points); objects are upright along $z$}
+\label{fig:samples}
+\end{figure}
+
+\section{Implementation Gaps}
+The PyTorch implementation was compared line by line with the official code. Table~\ref{tab:gap} lists every setting;
+three real differences remain (D1--D3).
+
+\begin{table}[H]
+\caption{Settings: official code vs.\ this replication (D = difference)}
+\label{tab:gap}
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.3cm}|c|}
+\hline
+\textbf{Item} & \textbf{Official code (file:line)} & \textbf{This work} & \\
+\hline
+Epochs, batch & 250, 32 (\texttt{train.py:22-23}) & 250, 32 & \checkmark \\
+\hline
+Optimizer, LR & Adam, 0.001 (\texttt{train.py:24,26}) & Adam, 0.001 & \checkmark \\
+\hline
+LR decay & $\times0.7$ every 200\,000 samples, floor $10^{-5}$ (\texttt{train.py:74-80}) & $\times0.7$ every 20 epochs, floor $10^{-5}$ & $\approx$ \\
+\hline
+Weight decay & 0 & 0 & \checkmark \\
+\hline
+T-Net init & weights 0, bias identity (\texttt{transform\_nets.py}) & same & \checkmark \\
+\hline
+Augmentation & up-axis rotation, jitter $\sigma$ 0.01, clip 0.05 (\texttt{provider.py}) & same (axis $z$) & \checkmark \\
+\hline
+Dropout & keep 0.7 after fc1 \emph{and} fc2 (\texttt{pointnet\_cls.py:64,68}) & $p=0.3$ after fc2 only & D1 \\
+\hline
+Reg.\ loss & $0.001\cdot$\texttt{l2\_loss} = sum$/2$ over the batch (\texttt{pointnet\_cls.py:85-90}) & $0.001\cdot$ mean over the batch ($16\times$ weaker at batch 32) & D2 \\
+\hline
+BatchNorm momentum & scheduled, TF decay $0.5 \to 0.99$ (\texttt{train.py:54-57,83-91}) & fixed (PyTorch 0.1 $\equiv$ TF 0.9) & D3 \\
+\hline
+Test-time voting & none (\texttt{num\_votes=1}) & none & \checkmark \\
+\hline
+\end{tabularx}
+\end{table}
+
+\TODO{Check the paper text for dropout placement and jitter $\sigma$ (the paper may state 0.02); add any paper-vs-code mismatch here.}
+A minor inconsistency also exists inside the official code: the help text of \texttt{--decay\_rate} says
+``default: 0.8'' while the actual default is 0.7 (\texttt{train.py:28}).
+
+\section{Evaluation Protocol}
+Following the official \texttt{train.py} (line 162), there is no validation split: the test set is evaluated after every
+epoch for monitoring. No hyperparameter is tuned on it (all values are fixed in advance from the official code), and the
+main reported number is the accuracy of the \emph{final} epoch. The best-epoch accuracy is reported only for reference,
+because selecting an epoch by test accuracy is optimistic.
