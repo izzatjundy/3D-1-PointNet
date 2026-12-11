@@ -3,8 +3,8 @@
 Answer the GUIDE.md Phase 0 table here, with page/section references.
 
 ## Claims
-- ModelNet40 OA: 
-- ModelNet40 mAcc: 
+- ModelNet40 OA: 89.2
+- ModelNet40 mAcc: 86.2
 - Table 2 (transforms): 
 
 ## Architecture
