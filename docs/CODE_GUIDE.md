@@ -3,8 +3,8 @@
 Read this alongside the code. Each section explains **what** a file does, **why** it is written that way,
 and **how to check** it works. Python/PyTorch basics are explained the first time they appear.
 
-Files covered so far: `dataset.py`, `model.py`, `transforms.py`, `utils.py`.
-(`train.py` and `evaluate.py` will be added when they are written.)
+Files covered so far: `dataset.py`, `model.py`, `transforms.py`, `utils.py`, `configs/default.yaml`, `train.py`.
+(`evaluate.py` will be added when it is written.)
 
 ---
 
@@ -231,3 +231,73 @@ Example from the self-test: labels `[0,0,0,0,1]`, predictions `[0,0,0,1,1]`
 → overall 4/5 = 0.8; class 0 = 3/4, class 1 = 1/1 → mean-class (0.75 + 1) / 2 = 0.875.
 
 > Note: even with seeds, some GPU operations are not perfectly deterministic → mention in the report.
+
+---
+
+## 5. `configs/default.yaml` — all settings in one place
+
+Every hyperparameter has a tag saying where it came from: `[paper]`, `[official]` (the authors' TF code)
+or `[mine]`. Values marked **VERIFY** came from memory: check them in the paper / official code.
+This file is the source for the Gap Analysis table in the report.
+
+Command-line flags override it, e.g. `--epochs 2` or `--seed 1`.
+
+## 6. `src/dataset.py` cache (added for training)
+
+`ModelNet40(..., cache_dir=...)`: the first time, it reads all ~12k `.ply` files (minutes) and saves
+them into one `modelnet40_<split>.npz` file. Later runs load that single file (about a second).
+`np.savez` / `np.load` = save / load several numpy arrays in one file.
+
+## 7. `src/train.py` — the training loop
+
+### One training step (inside `train_one_epoch`)
+```
+logits, feat_trans = model(points)                  # forward pass
+loss = cross_entropy(logits, labels)                # how wrong are the predictions?
+     + reg_weight * orthogonality_loss(feat_trans)  # keep the 64x64 T-Net near orthogonal
+optimizer.zero_grad()   # forget gradients from the previous step
+loss.backward()         # compute how each weight should change (backpropagation)
+optimizer.step()        # change the weights a little (Adam)
+```
+- **cross-entropy**: the standard classification loss; small when the correct class gets a high score.
+- `logits.argmax(dim=1)`: index of the highest score = predicted class.
+
+### `model.train()` vs `model.eval()`
+| | `train()` | `eval()` |
+|---|---|---|
+| Dropout | on | off |
+| BatchNorm | uses current batch statistics, updates running averages | uses the stored running averages |
+
+Forgetting `model.eval()` during testing is a classic bug (results become noisy and too low).
+`@torch.no_grad()` turns off gradient tracking during evaluation → faster, less memory.
+
+### DataLoader
+- `batch_size=32`, `shuffle=True` for training (new order every epoch), `shuffle=False` for testing.
+- `generator=g` seeded → the shuffle order is reproducible.
+- `drop_last=True`: skips a last incomplete batch; a batch of 1 shape would crash BatchNorm in training.
+- `num_workers=0`: data is already in memory, so no extra loader processes are needed
+  (also avoids a classic bug where worker processes repeat the same random augmentation).
+
+### Learning-rate schedule (`lr_at`)
+`lr = max(0.001 * 0.7 ** (epoch // 20), 1e-5)` → multiply by 0.7 every 20 epochs, never below 1e-5.
+`//` = integer division (45 // 20 = 2).
+
+### What gets saved
+| File | Content |
+|---|---|
+| `results/<run>/log.csv` | per epoch: lr, train loss/acc, test overall acc, test mean-class acc, epoch time, peak GPU memory |
+| `results/<run>/summary.json` | final numbers: `last_oa`, `last_macc`, `best_oa`, `best_epoch` |
+| `results/<run>/env.json`, `config.json` | hardware/versions and the exact settings used |
+| `checkpoints/<run>_last.pt`, `_best.pt` | trained weights (git-ignored, too big for GitHub) |
+
+**Best vs last:** `best_oa` picks the best epoch *by looking at the test set*, which is slightly
+optimistic (the test set is used for a choice). Report `last_oa` as the main number and mention both.
+
+### Sanity checks
+- `--overfit-n 64`: train and test on the same 64 shapes, no augmentation. Train acc must reach ~100%;
+  if not, the model or loss is broken.
+- `--epochs 2`: measures seconds per epoch → multiply to estimate a full run.
+
+### Smoke test (verified on laptop CPU with a fake 2-class dataset)
+All files above were produced; the second run loaded from the cache. Accuracy was 0 there on purpose:
+both fake classes were copies of the same chair.

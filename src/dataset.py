@@ -70,8 +70,17 @@ class ModelNet40(Dataset):
     The MODEL will transpose to (3, N) for Conv1d. Only there, nowhere else.
     """
 
-    def __init__(self, root, split="train", num_points=1024, transform=None):
-        self.points, self.labels = load_ply_split(root, split)
+    def __init__(self, root, split="train", num_points=1024, transform=None, cache_dir=None):
+        cache_file = os.path.join(cache_dir, f"modelnet40_{split}.npz") if cache_dir else None
+        if cache_file and os.path.exists(cache_file):
+            # fast path: one file instead of ~10k small .ply files
+            data = np.load(cache_file)
+            self.points, self.labels = data["points"], data["labels"]
+        else:
+            self.points, self.labels = load_ply_split(root, split)
+            if cache_file:
+                os.makedirs(cache_dir, exist_ok=True)
+                np.savez(cache_file, points=self.points, labels=self.labels)
         self.num_points = num_points
         self.transform = transform
 

@@ -1,29 +1,35 @@
-# Hyperparameters. For EACH value, write where it came from:
-#   [paper §x]  [official code: file/line]  [my choice: reason]
-# Fill these in during Phase 0 — do not guess.
+# Hyperparameters, each with its source:
+#   [paper]    = PointNet paper (Qi et al., CVPR 2017)
+#   [official] = official TF code, github.com/charlesq34/pointnet (train.py / provider.py)
+#   [mine]     = my choice, with reason
+# Values marked VERIFY: check them yourself in the paper/code and fix if different.
 
 data:
-  root: data/modelnet40_ply_hdf5_2048
-  num_points: 1024          # [paper Table 1]
+  root: /kaggle/input/datasets/bastiennes/modelnet40/ModelNet40_PLY  # VERIFY: your Cell 2 path
+  cache_dir: /kaggle/working/cache   # [mine] .npz cache, avoids re-reading ~12k .ply files
+  num_points: 1024                   # [paper] Table 1
   num_classes: 40
 
 model:
   use_input_tnet: true
   use_feature_tnet: true
-  dropout: TODO             # [paper supp?] note: keep-prob vs drop-prob!
+  dropout: 0.3                       # [paper] keep ratio 0.7 -> drop prob 0.3
 
 train:
-  epochs: TODO
-  batch_size: TODO
-  optimizer: adam
-  lr: TODO
-  lr_schedule: TODO         # paper vs official code may differ -> document it
-  weight_decay: TODO
-  reg_weight: TODO          # weight of orthogonality loss
-  augment:
-    rotate_up_axis: TODO    # which axis is "up" in the h5 data? check by plotting!
-    jitter_sigma: TODO
-    jitter_clip: TODO
+  epochs: 250                        # [official] MAX_EPOCH=250 (override with --epochs)
+  batch_size: 32                     # [official] VERIFY
+  lr: 0.001                          # [official] BASE_LEARNING_RATE VERIFY
+  weight_decay: 0.0                  # [official] no weight decay VERIFY
+  lr_step_epochs: 20                 # [official] DECAY_STEP=200000 samples ~= 20 epochs VERIFY
+  lr_gamma: 0.7                      # [official] DECAY_RATE=0.7 VERIFY (paper text may differ)
+  lr_min: 0.00001                    # [official] lr clipped at 1e-5 VERIFY
+  reg_weight: 0.001                  # [official] weight of orthogonality loss VERIFY
+
+augment:
+  up_axis: z                         # [mine] from data inspection; CONFIRM with Cell 6 plot
+  jitter_sigma: 0.01                 # [official] provider.py (paper text says 0.02) VERIFY
+  jitter_clip: 0.05                  # [official] provider.py
 
 seed: 0
-out_dir: results/
+out_dir: results
+ckpt_dir: checkpoints
