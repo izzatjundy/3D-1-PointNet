@@ -5,7 +5,7 @@ Answer the GUIDE.md Phase 0 table here, with page/section references.
 ## Claims
 - ModelNet40 OA: 89.2
 - ModelNet40 mAcc: 86.2
-- Table 2 (transforms): 
+- Table 5 (transforms): none 87.1 | input 3x3 87.9 | feature 64x64 86.9 | feature+reg 87.4 | both 89.2
 
 ## Architecture
 

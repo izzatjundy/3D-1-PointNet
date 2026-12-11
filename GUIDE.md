@@ -17,7 +17,7 @@ Read these parts and write down the answers in `notes.md` (you'll reuse them in 
 | Question | Where to look |
 |---|---|
 | What accuracy on ModelNet40? (overall + avg-class) | Table 1 |
-| What does each transform (input 3×3, feature 64×64, regularizer) contribute? | Table 2 (ablation of transforms) |
+| What does each transform (input 3×3, feature 64×64, regularizer) contribute? | Table 5 (ablation of transforms) |
 | How does accuracy degrade with missing points / noise? | Figure 6 / robustness section |
 | Architecture: layer widths, where max-pool happens, dropout rate | Figure 2 + Supplementary |
 | Training: optimizer, LR, LR schedule, batch size, BN momentum, epochs | Supplementary (and `train.py` in official repo) |
@@ -110,6 +110,6 @@ Fill `report.md` section by section. Rules:
 - Every number in the report must come from a file in `results/`.
 - Paper vs. yours table, with ± std over seeds.
 - For each gap, give a *hypothesis + evidence* (e.g., "LR schedule differs: paper says X, code says Y, I used Z").
-- AI audit: keep a running log in `AI_AUDIT_LOG.md` **while you work**, it's much harder to remember afterwards.
+- AI audit: note AI-introduced bugs **while you work** (report Chapter V); it is much harder to remember afterwards.
 
 Finally: `README.md` reproduction commands must work from a fresh Colab. Test that once.

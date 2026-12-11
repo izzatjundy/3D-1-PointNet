@@ -140,8 +140,7 @@ Seeds are fixed for Python, NumPy, PyTorch, data shuffling and augmentation.
 ├── results/                 # logs, summaries, ablation tables and plots
 ├── report/                  # LaTeX report (main.tex, chapters/, figures/, main.pdf)
 ├── docs/CODE_GUIDE.md       # explanation of every file
-├── notes.md                 # paper notes, paper-vs-code comparison
-└── AI_AUDIT_LOG.md          # AI-tool usage log
+└── notes.md                 # paper notes, paper-vs-code comparison
 ```
 
 ## Use of AI Tools
